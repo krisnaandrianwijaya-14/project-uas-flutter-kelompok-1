@@ -55,36 +55,36 @@
 Aplikasi menerapkan pola **Model-View-ViewModel (MVVM)** dengan pembagian tanggung jawab yang ketat antar-folder sesuai alur kerja tim:
 
 ```mermaid
-flowchart TD
-    subgraph UI ["1. View Layer — lib/views/ (Putri)"]
-        A["<b>TugasFormScreen</b><br/>Input form, validasi, & klik Simpan"]
-        E["<b>TugasListScreen & Ringkasan</b><br/>Render daftar, filter, & statistik otomatis"]
+flowchart TB
+    subgraph VIEW ["1. View Layer — lib/views/ (Putri)"]
+        direction LR
+        V1["TugasFormScreen<br/>(Input Form & Klik Simpan)"]
+        V2["TugasListScreen<br/>(Daftar, Filter & Ringkasan)"]
     end
 
     subgraph VM ["2. ViewModel Layer — lib/viewmodels/ (Krisna)"]
-        B["<b>TugasViewModel (ChangeNotifier)</b><br/>Kelola state: Loading, Empty, Success, Error"]
+        VM1["TugasViewModel (Provider / ChangeNotifier)<br/>Kelola State: isLoading, listTugas, ringkasan, errorMessage"]
     end
 
     subgraph REPO ["3. Repository Layer — lib/data/repositories/ (Bayu)"]
-        C["<b>TugasRepository</b><br/>Abstraksi data & konversi Model ↔ Map"]
+        R1["TugasRepository<br/>Konversi TugasModel <-> Map & Abstraksi Query"]
     end
 
     subgraph DB ["4. Data Source Layer — lib/data/database_helper.dart (Bayu)"]
-        D[("<b>DatabaseHelper (sqflite)</b><br/>Tabel mata_kuliah & tugas (FK)")]
+        DB1[("DatabaseHelper (sqflite)<br/>Tabel mata_kuliah & tugas (FK)")]
     end
 
-    A -->|"1. Panggil tambahTugas(tugas)"| B
-    B -->|"2. Panggil insertTugas(tugas)"| C
-    C -->|"3. Eksekusi SQL INSERT"| D
-    D -->|"4. Kembalikan ID baris baru"| C
-    C -->|"5. Ambil daftar & hitung ringkasan"| B
-    B -->|"6. Panggil notifyListeners()"| E
+    V1 -->|"1. Panggil vm.tambahTugas()"| VM1
+    VM1 -->|"2. Panggil repo.insertTugas()"| R1
+    R1 -->|"3. Eksekusi SQL INSERT"| DB1
+    DB1 -->|"4. Kembalikan ID baris baru"| R1
+    R1 -->|"5. Ambil data terbaru (SELECT)"| VM1
+    VM1 -->|"6. notifyListeners() -> UI Rebuild"| V2
 
-    style UI fill:#F6F5FA,stroke:#5E4FA2,stroke-width:2px
-    style VM fill:#EDE9FE,stroke:#5E4FA2,stroke-width:2px
-    style REPO fill:#E0F2FE,stroke:#0284C7,stroke-width:2px
-    style DB fill:#DCFCE7,stroke:#16A34A,stroke-width:2px
-```
+    style VIEW fill:#F3F0FF,stroke:#5E4FA2,stroke-width:2px,color:#000000
+    style VM fill:#EBF3FA,stroke:#4C78A8,stroke-width:2px,color:#000000
+    style REPO fill:#FFF7EB,stroke:#C88A4B,stroke-width:2px,color:#000000
+    style DB fill:#E6F7EA,stroke:#2E7D32,stroke-width:2px,color:#000000
 
 ### 🔄 Penelusuran Alur Data (Tombol Simpan $\rightarrow$ Daftar Diperbarui)
 
