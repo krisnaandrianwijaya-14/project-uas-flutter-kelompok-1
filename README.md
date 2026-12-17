@@ -86,6 +86,12 @@ flowchart TB
     style REPO fill:#FFF7EB,stroke:#C88A4B,stroke-width:2px,color:#000000
     style DB fill:#E6F7EA,stroke:#2E7D32,stroke-width:2px,color:#000000
 
+    style V1 fill:#FFFFFF,stroke:#5E4FA2,color:#000000
+    style V2 fill:#FFFFFF,stroke:#5E4FA2,color:#000000
+    style VM1 fill:#FFFFFF,stroke:#4C78A8,color:#000000
+    style R1 fill:#FFFFFF,stroke:#C88A4B,color:#000000
+    style DB1 fill:#FFFFFF,stroke:#2E7D32,color:#000000
+
 ### 🔄 Penelusuran Alur Data (Tombol Simpan $\rightarrow$ Daftar Diperbarui)
 
 1. **View (`TugasFormScreen`):** Pengguna mengisi nama tugas, memilih mata kuliah, dan mengatur tenggat waktu, lalu menekan tombol **Simpan tugas**. Form memvalidasi input dan meneruskan objek `TugasModel` ke `TugasViewModel`.
