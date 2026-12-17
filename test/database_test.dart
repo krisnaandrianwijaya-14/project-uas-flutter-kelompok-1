@@ -23,8 +23,28 @@ void main() {
     await dbHelper.close();
   });
 
+  test('Aturan Bisnis: Tugas lewat tenggat dan belum selesai berstatus Terlambat', () {
+    final tugasTelat = TugasModel(
+      mataKuliahId: 1,
+      judul: 'Laporan Praktikum',
+      deadline: DateTime.now().subtract(const Duration(days: 1)),
+      isSelesai: false,
+    );
+
+    final tugasSelesai = TugasModel(
+      mataKuliahId: 1,
+      judul: 'Laporan Praktikum',
+      deadline: DateTime.now().subtract(const Duration(days: 1)),
+      isSelesai: true,
+    );
+
+    expect(tugasTelat.isTerlambat, isTrue);
+    expect(tugasTelat.statusLabel, 'Terlambat');
+    expect(tugasSelesai.isTerlambat, isFalse);
+    expect(tugasSelesai.statusLabel, 'Selesai');
+  });
+
   test('Insert dan Read mata kuliah beserta tugas dengan relasi JOIN', () async {
-    // 1. Tambah data induk mata kuliah
     final mkId = await repository.insertMataKuliah(
       MataKuliahModel(
         kodeMk: 'TRPL302',
@@ -35,7 +55,6 @@ void main() {
     );
     expect(mkId, greaterThan(0));
 
-    // 2. Tambah data tugas yang berelasi ke mata kuliah tersebut
     final deadline = DateTime(2026, 12, 20, 23, 59);
     final tugasId = await repository.insertTugas(
       TugasModel(
@@ -48,7 +67,6 @@ void main() {
     );
     expect(tugasId, greaterThan(0));
 
-    // 3. Baca kembali dan pastikan nama_mk terbawa melalui JOIN
     final daftarTugas = await repository.getAllTugas();
     expect(daftarTugas.length, 1);
     expect(daftarTugas.first.judul, 'Laporan Proyek Flutter Offline');
@@ -69,9 +87,18 @@ void main() {
       ),
     );
 
-    // Update status menjadi selesai
+    // Update status menjadi selesai tanpa copyWith
     final tugasAwal = (await repository.getAllTugas()).first;
-    await repository.updateTugas(tugasAwal.copyWith(isSelesai: true));
+    await repository.updateTugas(
+      TugasModel(
+        id: tugasAwal.id,
+        mataKuliahId: tugasAwal.mataKuliahId,
+        judul: tugasAwal.judul,
+        deskripsi: tugasAwal.deskripsi,
+        deadline: tugasAwal.deadline,
+        isSelesai: true,
+      ),
+    );
 
     final tugasTerupdate = (await repository.getAllTugas()).first;
     expect(tugasTerupdate.isSelesai, true);
@@ -95,7 +122,6 @@ void main() {
       ),
     );
 
-    // Mencoba menghapus mata kuliah saat masih ada tugas harus gagal (throw Exception)
     expect(
       () async => await repository.deleteMataKuliah(mkId),
       throwsException,

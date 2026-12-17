@@ -5,7 +5,7 @@ class TugasModel {
   final String? deskripsi;
   final DateTime deadline;
   final bool isSelesai;
-  final String? namaMataKuliah; // Diisi otomatis saat query JOIN
+  final String? namaMataKuliah;
 
   TugasModel({
     this.id,
@@ -40,23 +40,36 @@ class TugasModel {
     );
   }
 
-  TugasModel copyWith({
-    int? id,
-    int? mataKuliahId,
-    String? judul,
-    String? deskripsi,
-    DateTime? deadline,
-    bool? isSelesai,
-    String? namaMataKuliah,
-  }) {
-    return TugasModel(
-      id: id ?? this.id,
-      mataKuliahId: mataKuliahId ?? this.mataKuliahId,
-      judul: judul ?? this.judul,
-      deskripsi: deskripsi ?? this.deskripsi,
-      deadline: deadline ?? this.deadline,
-      isSelesai: isSelesai ?? this.isSelesai,
-      namaMataKuliah: namaMataKuliah ?? this.namaMataKuliah,
-    );
+  // --- INI DIA "PENERJEMAH" UNTUK UI PUTRI ---
+  String get statusLabel {
+    if (isSelesai) return 'Selesai';
+    if (deadline.isBefore(DateTime.now())) return 'Terlambat';
+    return 'Belum Selesai';
   }
+
+  bool get isTerlambat => !isSelesai && deadline.isBefore(DateTime.now());
+
+  String get tanggalSingkat {
+    const bulan = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
+    ];
+    return '${deadline.day} ${bulan[deadline.month - 1]}';
+  }
+
+  String get jamSingkat =>
+      '${deadline.hour.toString().padLeft(2, '0')}.${deadline.minute.toString().padLeft(2, '0')}';
+
+  // Mengakali pemanggilan mataKuliah di UI
+  String get mataKuliah => namaMataKuliah ?? 'Umum';
 }

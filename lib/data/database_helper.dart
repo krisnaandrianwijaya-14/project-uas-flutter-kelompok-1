@@ -47,7 +47,8 @@ class DatabaseHelper {
         kode_mk TEXT NOT NULL,
         nama_mk TEXT NOT NULL,
         dosen TEXT,
-        sks INTEGER
+        sks INTEGER,
+        warna_hex INTEGER NOT NULL DEFAULT 4284370850
       )
     ''');
 
@@ -62,6 +63,22 @@ class DatabaseHelper {
         FOREIGN KEY (mata_kuliah_id) REFERENCES mata_kuliah (id) ON DELETE RESTRICT
       )
     ''');
+
+    await db.insert('mata_kuliah', {
+      'kode_mk': 'DKV 231',
+      'nama_mk': 'Desain Interaksi',
+      'warna_hex': 0xFF5E4FA2,
+    });
+    await db.insert('mata_kuliah', {
+      'kode_mk': 'IF 204',
+      'nama_mk': 'Pemrograman Web',
+      'warna_hex': 0xFF4C78A8,
+    });
+    await db.insert('mata_kuliah', {
+      'kode_mk': 'ST 210',
+      'nama_mk': 'Statistika',
+      'warna_hex': 0xFFC88A4B,
+    });
   }
 
   Future<void> close() async {
